@@ -1,0 +1,59 @@
+{
+    "name": "work-doo-backend",
+    "version": "1.0.0",
+    "description": "WorkDoo HRMS - Self-hosted Node.js + TypeScript + MongoDB backend",
+    "main": "build/app.js",
+    "private": true,
+    "engines": {
+        "node": ">=22.0.0"
+    },
+    "scripts": {
+        "clean": "node -e \"require('fs').rmSync('build', { recursive: true, force: true })\"",
+        "build": "npm run clean && tsc",
+        "start": "node build/app.js",
+        "dev": "ts-node-dev --respawn --transpile-only -r dotenv/config -r tsconfig-paths/register src/app.ts",
+        "start:prod": "node -r dotenv/config build/app.js",
+        "type-check": "tsc --noEmit",
+        "format": "prettier --write \"src/**/*.ts\"",
+        "lint": "eslint \"src/**/*.ts\"",
+        "lint:fix": "eslint \"src/**/*.ts\" --fix",
+        "lint:check": "eslint \"src/**/*.ts\" --max-warnings 0",
+        "migrate": "ts-node -r dotenv/config -r tsconfig-paths/register src/core/database/migrate.ts",
+        "seed": "ts-node -r dotenv/config -r tsconfig-paths/register src/core/database/seed.ts",
+        "test": "jest --config ./jest.config.js",
+        "test:e2e": "jest --config ./jest.config.js"
+    },
+    "dependencies": {
+        "bcryptjs": "^3.0.2",
+        "cookie-parser": "^1.4.7",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.7",
+        "express": "^4.21.2",
+        "helmet": "^8.0.0",
+        "jsonwebtoken": "^9.0.2",
+        "mongoose": "^8.12.1",
+        "zod": "^3.24.2"
+    },
+    "devDependencies": {
+        "@types/bcryptjs": "^2.4.6",
+        "@types/cookie-parser": "^1.4.8",
+        "@types/cors": "^2.8.17",
+        "@types/express": "^5.0.0",
+        "@types/jest": "^29.5.14",
+        "@types/jsonwebtoken": "^9.0.9",
+        "@types/node": "^22.13.10",
+        "@types/supertest": "^6.0.2",
+        "@typescript-eslint/eslint-plugin": "^8.26.1",
+        "@typescript-eslint/parser": "^8.26.1",
+        "eslint": "^9.22.0",
+        "jest": "^29.7.0",
+        "mongodb-memory-server": "^10.1.4",
+        "prettier": "^3.5.3",
+        "supertest": "^7.0.0",
+        "ts-jest": "^29.2.6",
+        "ts-node": "^10.9.2",
+        "ts-node-dev": "^2.0.0",
+        "tsconfig-paths": "^4.2.0",
+        "typescript": "^5.8.2"
+    }
+}

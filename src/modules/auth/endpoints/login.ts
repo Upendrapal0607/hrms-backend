@@ -1,20 +1,28 @@
-import { Request, Response } from 'express';
-import { validate } from '../../../core/middleware/validate';
-import { Endpoint } from '../../../core/router';
-import { loginBodySchema } from '../constants';
-import { loginUser } from '../service';
+import { compose } from 'radash';
+import { useCoreServices } from '../../../core';
+import { Props } from '../../../lib/core';
+import { useExpress, useJsonBody, useLogging, useServices } from '../../../lib/hooks';
+import { useAuthService } from '../service';
+import { AuthServices, LoginArgs } from '../types';
 
-export const loginHandler = async (req: Request, res: Response): Promise<void> => {
-    const { identifier, password } = req.body as { identifier: string; password: string };
-    const result = await loginUser(identifier, password);
-    res.json({ data: result });
+export const loginHandler = async ({ services, args }: Props<LoginArgs, AuthServices>) => {
+    const data = await services.authSrv.loginUser({ services, args } as Props<LoginArgs, AuthServices>);
+    return { data };
 };
 
-export const endpoint: Endpoint = {
+export const endpoint = {
+    handler: compose(
+        useExpress(),
+        useServices({ ...useCoreServices(), ...useAuthService() }),
+        useLogging(),
+        useJsonBody((z) => ({
+            identifier: z.string().trim().min(1, 'Enter your employee ID or email.'),
+            password: z.string().min(1, 'Enter your password.'),
+        })),
+        loginHandler,
+    ),
     config: {
-        method: 'POST',
+        method: 'POST' as const,
         path: '/auth/login',
-        middlewares: [validate(loginBodySchema)],
     },
-    handler: loginHandler,
 };

@@ -1,21 +1,22 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.endpoint = exports.refreshHandler = void 0;
-const validate_1 = require("../../../core/middleware/validate");
-const constants_1 = require("../constants");
+const radash_1 = require("radash");
+const core_1 = require("../../../core");
+const hooks_1 = require("../../../lib/hooks");
 const service_1 = require("../service");
-const refreshHandler = async (req, res) => {
-    const { refreshToken } = req.body;
-    const result = await (0, service_1.refreshSession)(refreshToken);
-    res.json({ data: result });
+const refreshHandler = async ({ services, args }) => {
+    const data = await services.authSrv.refreshSession({ services, args });
+    return { data };
 };
 exports.refreshHandler = refreshHandler;
 exports.endpoint = {
+    handler: (0, radash_1.compose)((0, hooks_1.useExpress)(), (0, hooks_1.useServices)({ ...(0, core_1.useCoreServices)(), ...(0, service_1.useAuthService)() }), (0, hooks_1.useLogging)(), (0, hooks_1.useJsonBody)((z) => ({
+        refreshToken: z.string().min(1, 'Refresh token is required'),
+    })), exports.refreshHandler),
     config: {
         method: 'POST',
         path: '/auth/refresh',
-        middlewares: [(0, validate_1.validate)(constants_1.refreshBodySchema)],
     },
-    handler: exports.refreshHandler,
 };
 //# sourceMappingURL=refresh.js.map

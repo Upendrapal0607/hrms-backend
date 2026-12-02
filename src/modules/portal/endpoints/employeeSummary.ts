@@ -1,40 +1,27 @@
-import { Request, Response } from 'express';
-import { UnauthorizedError } from '../../../core/errors/appError';
-import { authenticateJwt } from '../../../core/middleware/auth';
-import { Endpoint } from '../../../core/router';
+import { compose } from 'radash';
+import { useAuth, useCoreServices, useRoleAuth } from '../../../core';
+import { Props } from '../../../lib/core';
+import { useExpress, useLogging, useServices } from '../../../lib/hooks';
+import { isAnyMember } from '../../user/auth';
+import { usePortalService } from '../service';
+import { PortalBaseArgs, PortalServices } from '../types';
 
-export const employeeSummaryHandler = async (req: Request, res: Response): Promise<void> => {
-    if (!req.user) {
-        throw new UnauthorizedError();
-    }
-    await Promise.resolve();
-    res.json({
-        data: {
-            portal: 'employee',
-            viewer: {
-                fullName: req.user.fullName,
-                employeeCode: req.user.employeeCode,
-                loginRole: req.user.loginRole,
-                isManager: req.user.isManager,
-                isHiringManager: req.user.isHiringManager,
-            },
-            shiftPolicy: {
-                shiftStart: '10:30',
-                shiftEnd: '19:00',
-                graceMinutes: 15,
-                timezone: 'Asia/Kolkata',
-            },
-            phaseStatus:
-                'Phase 2 MongoDB + Node.js/TypeScript Foundation Ready (Self-service workflows arrive in Phase 3)',
-        },
-    });
+export const employeeSummaryHandler = async ({ services, args }: Props<PortalBaseArgs, PortalServices>) => {
+    const data = await services.portalSrv.getEmployeeSummary({ services, args } as Props<
+        PortalBaseArgs,
+        PortalServices
+    >);
+    return { data };
 };
 
-export const endpoint: Endpoint = {
-    config: {
-        method: 'GET',
-        path: '/portal/employee-summary',
-        middlewares: [authenticateJwt],
-    },
-    handler: employeeSummaryHandler,
+export const endpoint = {
+    handler: compose(
+        useExpress(),
+        useServices({ ...useCoreServices(), ...usePortalService() }),
+        useLogging(),
+        useAuth(),
+        useRoleAuth({ roles: [isAnyMember] }),
+        employeeSummaryHandler,
+    ),
+    config: { method: 'GET' as const, path: '/portal/employee-summary' },
 };

@@ -1,0 +1,1 @@
+{"version":3,"file":"constants.js","sourceRoot":"","sources":["../../../src/modules/expense/constants.ts"],"names":[],"mappings":";;;AAAa,QAAA,mBAAmB,GAAG,cAAc,CAAC;AACrC,QAAA,wBAAwB,GAAG,gBAAgB,CAAC;AAE5C,QAAA,oBAAoB,GAAG,eAAe,CAAC;AACvC,QAAA,yBAAyB,GAAG,iBAAiB,CAAC;AAE9C,QAAA,kBAAkB,GAAG,CAAC,QAAQ,EAAE,OAAO,EAAE,SAAS,EAAE,WAAW,EAAE,UAAU,EAAE,UAAU,EAAE,OAAO,CAAU,CAAC"}

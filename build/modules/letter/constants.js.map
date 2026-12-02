@@ -1,0 +1,1 @@
+{"version":3,"file":"constants.js","sourceRoot":"","sources":["../../../src/modules/letter/constants.ts"],"names":[],"mappings":";;;AAAa,QAAA,YAAY,GAAG,UAAU,CAAC;AAC1B,QAAA,iBAAiB,GAAG,YAAY,CAAC;AAEjC,QAAA,oBAAoB,GAAG,iBAAiB,CAAC;AACzC,QAAA,yBAAyB,GAAG,oBAAoB,CAAC;AAEjD,QAAA,YAAY,GAAG;IACxB,OAAO;IACP,aAAa;IACb,UAAU;IACV,YAAY;IACZ,WAAW;IACX,WAAW;IACX,eAAe;IACf,QAAQ;CACF,CAAC"}

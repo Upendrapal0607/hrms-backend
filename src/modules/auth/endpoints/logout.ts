@@ -1,22 +1,25 @@
-import { Request, Response } from 'express';
-import { UnauthorizedError } from '../../../core/errors/appError';
-import { authenticateJwt } from '../../../core/middleware/auth';
-import { Endpoint } from '../../../core/router';
-import { logoutUser } from '../service';
+import { compose } from 'radash';
+import { useAuth, useCoreServices } from '../../../core';
+import { Props } from '../../../lib/core';
+import { useExpress, useLogging, useServices } from '../../../lib/hooks';
+import { useAuthService } from '../service';
+import { AuthBaseArgs, AuthServices } from '../types';
 
-export const logoutHandler = async (req: Request, res: Response): Promise<void> => {
-    if (!req.user) {
-        throw new UnauthorizedError();
-    }
-    const result = await logoutUser(req.user.userId);
-    res.json({ data: result });
+export const logoutHandler = async ({ services, args }: Props<AuthBaseArgs, AuthServices>) => {
+    const data = await services.authSrv.logoutUser({ services, args } as Props<AuthBaseArgs, AuthServices>);
+    return { data };
 };
 
-export const endpoint: Endpoint = {
+export const endpoint = {
+    handler: compose(
+        useExpress(),
+        useServices({ ...useCoreServices(), ...useAuthService() }),
+        useLogging(),
+        useAuth(),
+        logoutHandler,
+    ),
     config: {
-        method: 'POST',
+        method: 'POST' as const,
         path: '/auth/logout',
-        middlewares: [authenticateJwt],
     },
-    handler: logoutHandler,
 };

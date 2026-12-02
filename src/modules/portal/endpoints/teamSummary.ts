@@ -1,27 +1,24 @@
-import { Request, Response } from 'express';
-import { UnauthorizedError } from '../../../core/errors/appError';
-import { authenticateJwt, requireManager } from '../../../core/middleware/auth';
-import { Endpoint } from '../../../core/router';
+import { compose } from 'radash';
+import { useAuth, useCoreServices, useRoleAuth } from '../../../core';
+import { Props } from '../../../lib/core';
+import { useExpress, useLogging, useServices } from '../../../lib/hooks';
+import { isFullAdmin, isManager } from '../../user/auth';
+import { usePortalService } from '../service';
+import { PortalBaseArgs, PortalServices } from '../types';
 
-export const teamSummaryHandler = async (req: Request, res: Response): Promise<void> => {
-    if (!req.user) {
-        throw new UnauthorizedError();
-    }
-    await Promise.resolve();
-    res.json({
-        data: {
-            manager: req.user.fullName,
-            employeeCode: req.user.employeeCode,
-            message: 'Manager RBAC verified. Direct report management arrives in Phase 3.',
-        },
-    });
+export const teamSummaryHandler = async ({ services, args }: Props<PortalBaseArgs, PortalServices>) => {
+    const data = await services.portalSrv.getTeamSummary({ services, args } as Props<PortalBaseArgs, PortalServices>);
+    return { data };
 };
 
-export const endpoint: Endpoint = {
-    config: {
-        method: 'GET',
-        path: '/portal/team-summary',
-        middlewares: [authenticateJwt, requireManager],
-    },
-    handler: teamSummaryHandler,
+export const endpoint = {
+    handler: compose(
+        useExpress(),
+        useServices({ ...useCoreServices(), ...usePortalService() }),
+        useLogging(),
+        useAuth(),
+        useRoleAuth({ roles: [isManager, isFullAdmin] }),
+        teamSummaryHandler,
+    ),
+    config: { method: 'GET' as const, path: '/portal/team-summary' },
 };

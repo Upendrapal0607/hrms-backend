@@ -8,9 +8,11 @@ exports.disconnectMongo = disconnectMongo;
 exports.pingMongo = pingMongo;
 exports.registerModel = registerModel;
 exports.getModel = getModel;
+exports.makeDatabase = makeDatabase;
 const mongoose_1 = __importDefault(require("mongoose"));
 const config_1 = require("../config");
 const logger_1 = require("../logger");
+const client_1 = __importDefault(require("./client"));
 async function connectMongo() {
     const cfg = (0, config_1.getConfig)();
     if (mongoose_1.default.connection.readyState === 1) {
@@ -56,5 +58,11 @@ function getModel(name) {
         throw new Error(`Mongoose model "${name}" has not been registered. Call registerModels() first.`);
     }
     return model;
+}
+/**
+ * Create a MongoDB client wrapper with the active connection (matching webapp-node's makeDatabase).
+ */
+function makeDatabase() {
+    return (0, client_1.default)(mongoose_1.default.connection);
 }
 //# sourceMappingURL=index.js.map

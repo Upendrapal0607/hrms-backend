@@ -25,4 +25,8 @@ export const logger = {
     info: (context: string, message: string, extra?: unknown) => emit('info', context, message, extra),
     warn: (context: string, message: string, extra?: unknown) => emit('warn', context, message, extra),
     error: (context: string, message: string, extra?: unknown) => emit('error', context, message, extra),
+    captureError: (err: unknown, context?: unknown) =>
+        emit('error', 'CaptureError', err instanceof Error ? err.message : String(err), context),
 };
+
+export const useLogger = () => logger;

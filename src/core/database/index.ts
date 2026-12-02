@@ -1,6 +1,7 @@
 import mongoose, { Model, Schema } from 'mongoose';
 import { getConfig } from '../config';
 import { logger } from '../logger';
+import createClient, { MongoClient } from './client';
 
 export async function connectMongo(): Promise<typeof mongoose> {
     const cfg = getConfig();
@@ -52,4 +53,11 @@ export function getModel<T>(name: string): Model<T> {
         throw new Error(`Mongoose model "${name}" has not been registered. Call registerModels() first.`);
     }
     return model as Model<T>;
+}
+
+/**
+ * Create a MongoDB client wrapper with the active connection (matching webapp-node's makeDatabase).
+ */
+export function makeDatabase(): MongoClient {
+    return createClient(mongoose.connection);
 }

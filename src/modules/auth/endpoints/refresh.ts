@@ -1,20 +1,27 @@
-import { Request, Response } from 'express';
-import { validate } from '../../../core/middleware/validate';
-import { Endpoint } from '../../../core/router';
-import { refreshBodySchema } from '../constants';
-import { refreshSession } from '../service';
+import { compose } from 'radash';
+import { useCoreServices } from '../../../core';
+import { Props } from '../../../lib/core';
+import { useExpress, useJsonBody, useLogging, useServices } from '../../../lib/hooks';
+import { useAuthService } from '../service';
+import { AuthServices, RefreshArgs } from '../types';
 
-export const refreshHandler = async (req: Request, res: Response): Promise<void> => {
-    const { refreshToken } = req.body as { refreshToken: string };
-    const result = await refreshSession(refreshToken);
-    res.json({ data: result });
+export const refreshHandler = async ({ services, args }: Props<RefreshArgs, AuthServices>) => {
+    const data = await services.authSrv.refreshSession({ services, args } as Props<RefreshArgs, AuthServices>);
+    return { data };
 };
 
-export const endpoint: Endpoint = {
+export const endpoint = {
+    handler: compose(
+        useExpress(),
+        useServices({ ...useCoreServices(), ...useAuthService() }),
+        useLogging(),
+        useJsonBody((z) => ({
+            refreshToken: z.string().min(1, 'Refresh token is required'),
+        })),
+        refreshHandler,
+    ),
     config: {
-        method: 'POST',
+        method: 'POST' as const,
         path: '/auth/refresh',
-        middlewares: [validate(refreshBodySchema)],
     },
-    handler: refreshHandler,
 };

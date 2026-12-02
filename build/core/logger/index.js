@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.logger = void 0;
+exports.useLogger = exports.logger = void 0;
 const isProd = process.env.NODE_ENV === 'production';
 function emit(level, context, message, extra) {
     const ts = new Date().toISOString();
@@ -27,5 +27,8 @@ exports.logger = {
     info: (context, message, extra) => emit('info', context, message, extra),
     warn: (context, message, extra) => emit('warn', context, message, extra),
     error: (context, message, extra) => emit('error', context, message, extra),
+    captureError: (err, context) => emit('error', 'CaptureError', err instanceof Error ? err.message : String(err), context),
 };
+const useLogger = () => exports.logger;
+exports.useLogger = useLogger;
 //# sourceMappingURL=index.js.map
